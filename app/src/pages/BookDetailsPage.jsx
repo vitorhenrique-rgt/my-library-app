@@ -1,184 +1,475 @@
-// src/pages/BookDetailsPa
-import { useContext, useEffect, useState } from 'react'
-import { useNavigate, useParams } from 'react-router-dom'
-import { AuthContext } from '../context/AuthContext'
-import api from '../services/api'
+import { useState, useEffect } from 'react';
+import { ArrowLeft, Star, BookOpen, Calendar, User, Building, Tag, ChevronDown } from 'lucide-react';
+import { Button } from '../components/ui/button';
+import { Badge } from '../components/ui/badge';
+import { Card, CardContent, CardHeader, CardTitle } from '../components/ui/card';
+import { Separator } from '../components/ui/separator';
+import { Textarea } from '../components/ui/textarea';
+import { ImageWithFallback } from '../components/figma/ImageWithFallback';
+import { useUser } from '../contexts/UserContext';
+import { toast } from "sonner@2.0.3";
 
-function BookDetailsPage() {
-  const { id } = useParams() // Captura o googleBookId da URL
-  const [book, setBook] = useState(null)
-  const [userBook, setUserBook] = useState(null)
-  const [loading, setLoading] = useState(true)
+export function BookDetailsPage({ book, onBack, onNavigateToLogin }) {
+  const { addBookToLibrary, updateBookStatus, rateBook, myLibrary, isAuthenticated } = useUser();
+  const [rating, setRating] = useState(0);
+  const [review, setReview] = useState('');
+  const [showReviewForm, setShowReviewForm] = useState(false);
+  const [addDropdownOpen, setAddDropdownOpen] = useState(false);
+  const [statusDropdownOpen, setStatusDropdownOpen] = useState(false);
 
-  const { isAuthenticated } = useContext(AuthContext)
-  const navigate = useNavigate()
+  const isUserBook = 'status' in book;
+  const userBook = isUserBook ? book : null;
+  const isInLibrary = myLibrary.some(b => b.id === book.id);
+  const libraryBook = myLibrary.find(b => b.id === book.id);
 
+  const thumbnail = book.imageLinks?.thumbnail || book.imageLinks?.smallThumbnail;
+  const authors = book.authors?.join(', ') || 'Autor desconhecido';
+
+  const handleAddToLibrary = (status) => {
+    addBookToLibrary(book, status);
+    setAddDropdownOpen(false);
+    
+    const statusLabelsToast = {
+      'reading': 'Lendo',
+      'want-to-read': 'Quero Ler',
+      'read': 'Já Li',
+    };
+    
+    toast.success(`📚 "${book.title}" adicionado como "${statusLabelsToast[status]}"!`, {
+      description: 'O livro foi adicionado à sua biblioteca.',
+      duration: 4000,
+    });
+  };
+
+  const handleUpdateStatus = (status) => {
+    updateBookStatus(book.id, status);
+    setStatusDropdownOpen(false);
+    
+    const statusLabelsToast = {
+      'reading': 'Lendo',
+      'want-to-read': 'Quero Ler',
+      'read': 'Já Li',
+    };
+    
+    toast.success(`📝 Status alterado para "${statusLabelsToast[status]}"!`, {
+      description: `"${book.title}" foi atualizado na sua biblioteca.`,
+      duration: 4000,
+    });
+  };
+
+  // Close dropdowns when clicking outside
   useEffect(() => {
-    const fetchBookDetails = async () => {
-      if (!id) {
-        setLoading(false)
-        return
+    function handleClickOutside(event) {
+      const target = event.target;
+      
+      // Check if click is outside dropdown areas
+      if (!target.closest('[data-dropdown="add"]')) {
+        setAddDropdownOpen(false);
       }
-
-      try {
-        setLoading(true)
-
-        // AQUI ESTÁ A CORREÇÃO: Busca o livro na sua biblioteca usando a rota existente
-        const myLibraryResponse = await api.get(`/books/${id}`)
-        const userBookData = myLibraryResponse.data
-        setUserBook(userBookData)
-
-        // Com o googleBookId, busca os detalhes visuais na API do Google
-        const googleResponse = await api.get(
-          `/google-books/details/${userBookData.googleBookId}`
-        )
-        const googleBookData = googleResponse.data
-
-        const fetchedBook = {
-          googleBookId: googleBookData.id,
-          title: googleBookData.volumeInfo.title,
-          authors: googleBookData.volumeInfo.authors,
-          description: googleBookData.volumeInfo.description,
-          imageLink: googleBookData.volumeInfo.imageLinks?.thumbnail || '',
-        }
-        setBook(fetchedBook)
-      } catch (error) {
-        console.error(
-          'Erro ao buscar detalhes do livro ou da biblioteca:',
-          error
-        )
-        // Trata o erro caso o livro não seja encontrado na biblioteca
-        setUserBook(null)
-      } finally {
-        setLoading(false)
+      if (!target.closest('[data-dropdown="status"]')) {
+        setStatusDropdownOpen(false);
       }
     }
 
-    fetchBookDetails()
-  }, [id, isAuthenticated, navigate])
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+    };
+  }, []);
 
-  // Funções para adicionar, atualizar e deletar livros
-  const handleAddBook = async (bookData) => {
-    try {
-      const newBook = {
-        googleBookId: bookData.googleBookId,
-        status: 'reading',
-      }
-      const response = await api.post('/books', newBook)
-      setUserBook(response.data)
-      alert('Livro adicionado à sua biblioteca!')
-    } catch (error) {
-      console.error('Erro ao adicionar livro:', error)
-      alert('Erro ao adicionar o livro à sua biblioteca.')
+  const handleRating = () => {
+    if (rating > 0) {
+      rateBook(book.id, rating, review || undefined);
+      setShowReviewForm(false);
+      setRating(0);
+      setReview('');
     }
-  }
+  };
 
-  const handleUpdateStatus = async (newStatus) => {
-    if (!userBook || !userBook._id) {
-      alert('Este livro ainda não foi adicionado à sua biblioteca.')
-      return
-    }
-    try {
-      await api.put(`/books/${userBook._id}`, { status: newStatus })
-      setUserBook((prev) => ({ ...prev, status: newStatus }))
-      alert('Status do livro atualizado com sucesso!')
-    } catch (error) {
-      console.error('Erro ao atualizar status:', error)
-      alert('Erro ao atualizar o status do livro.')
-    }
-  }
+  const statusLabels = {
+    'reading': { label: 'Lendo', color: 'bg-primary' },
+    'want-to-read': { label: 'Quero Ler', color: 'bg-coral' },
+    'read': { label: 'Já Li', color: 'bg-emerald' },
+  };
 
-  const handleDeleteBook = async () => {
-    if (!userBook || !userBook._id) {
-      alert('Este livro não está na sua biblioteca.')
-      return
-    }
-    try {
-      await api.delete(`/books/${userBook._id}`)
-      setUserBook(null)
-      alert('Livro removido da sua biblioteca.')
-      navigate('/my-library')
-    } catch (error) {
-      console.error('Erro ao remover livro:', error)
-      alert('Erro ao remover o livro da sua biblioteca.')
-    }
-  }
+  // Get current status for display
+  const currentStatus = libraryBook?.status || userBook?.status;
 
-  if (loading) {
-    return (
-      <div className="flex justify-center items-center h-screen">
-        Carregando...
-      </div>
-    )
-  }
+  // Mock user reviews for demonstration
+  const mockReviews = [
+    {
+      id: '1',
+      user: 'João Silva',
+      avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=joao',
+      rating: 5,
+      review: 'Livro excepcional! Uma leitura obrigatória para todos.',
+      date: '2024-01-15',
+    },
+    {
+      id: '2',
+      user: 'Maria Santos',
+      avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=maria',
+      rating: 4,
+      review: 'Muito bom, embora algumas partes fossem um pouco lentas. Recomendo!',
+      date: '2024-01-10',
+    },
+    {
+      id: '3',
+      user: 'Pedro Costa',
+      avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=pedro',
+      rating: 4,
+      review: 'Uma narrativa envolvente com personagens bem desenvolvidos.',
+      date: '2024-01-08',
+    },
+  ];
 
-  if (!book) {
-    return (
-      <div className="text-center text-textLight dark:text-textDark mt-20">
-        Livro não encontrado.
-      </div>
-    )
-  }
+  const renderStars = (currentRating, interactive = false, onStarClick) => {
+    return Array.from({ length: 5 }, (_, i) => (
+      <Star
+        key={i}
+        className={`h-5 w-5 ${
+          i < currentRating 
+            ? 'fill-yellow-400 text-yellow-400' 
+            : 'text-gray-300'
+        } ${interactive ? 'cursor-pointer hover:text-yellow-400' : ''}`}
+        onClick={interactive && onStarClick ? () => onStarClick(i + 1) : undefined}
+      />
+    ));
+  };
 
   return (
-    <div className="container mx-auto px-4 py-8">
-      <div className="bg-cardLight dark:bg-cardDark rounded-xl p-6 md:p-10 shadow-lg">
-        <div className="flex flex-col md:flex-row gap-8 items-center">
-          {book.imageLink && (
-            <img
-              src={book.imageLink}
-              alt={`Capa do livro ${book.title}`}
-              className="w-48 h-auto rounded-lg shadow-lg"
-            />
-          )}
-          <div className="md:flex-1 text-center md:text-left">
-            <h1 className="text-3xl md:text-4xl font-bold mb-2 text-textLight dark:text-textDark">
-              {book.title}
-            </h1>
-            <h2 className="text-xl md:text-2xl font-semibold text-gray-500 mb-4">
-              {book.authors?.join(', ')}
-            </h2>
-            <p className="text-textLight dark:text-textDark whitespace-pre-wrap">
-              {book.description || 'Descrição não disponível.'}
-            </p>
-          </div>
+    <div className="container mx-auto px-4 py-8 space-y-6">
+      {/* Back Button */}
+      <Button 
+        variant="ghost" 
+        onClick={onBack}
+        className="mb-4 hover:bg-muted transition-colors cursor-pointer"
+      >
+        <ArrowLeft className="h-4 w-4 mr-2" />
+        Voltar
+      </Button>
+
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        {/* Book Cover and Actions */}
+        <div className="lg:col-span-1 space-y-6 overflow-visible">
+          <Card className="overflow-visible">
+            <CardContent className="p-6 overflow-visible">
+              <div className="aspect-[2/3] w-full max-w-sm mx-auto mb-6">
+                {thumbnail ? (
+                  <ImageWithFallback
+                    src={thumbnail.replace('zoom=1', 'zoom=2')}
+                    alt={book.title}
+                    className="w-full h-full object-cover rounded-lg shadow-lg"
+                  />
+                ) : (
+                  <div className="w-full h-full bg-muted rounded-lg flex items-center justify-center">
+                    <span className="text-muted-foreground">Sem capa disponível</span>
+                  </div>
+                )}
+              </div>
+
+              {/* Action Buttons */}
+              <div className="space-y-3 overflow-visible">
+                {!isInLibrary ? (
+                  <div className="relative w-full overflow-visible" data-dropdown="add">
+                    <Button 
+                      className="w-full flex items-center justify-center gap-2 cursor-pointer" 
+                      size="lg"
+                      onClick={() => {
+                        if (!isAuthenticated) {
+                          // Redirect to login if not authenticated
+                          if (onNavigateToLogin) {
+                            onNavigateToLogin();
+                          }
+                          return;
+                        }
+                        setAddDropdownOpen(!addDropdownOpen);
+                      }}
+                    >
+                      Adicionar à Biblioteca
+                      {isAuthenticated && <ChevronDown className={`h-4 w-4 transition-transform ${addDropdownOpen ? 'rotate-180' : ''}`} />}
+                    </Button>
+                    
+                    {isAuthenticated && addDropdownOpen && (
+                      <div className="absolute left-0 top-full mt-1 w-full bg-popover border border-border rounded-md shadow-xl z-[9999] py-1">
+                        <button
+                          onClick={() => handleAddToLibrary('want-to-read')}
+                          className="w-full px-4 py-3 text-left text-sm hover:bg-accent hover:text-accent-foreground transition-colors cursor-pointer"
+                        >
+                          <div className="flex items-center gap-2">
+                            <div className="w-3 h-3 rounded-full bg-coral"></div>
+                            Quero Ler
+                          </div>
+                        </button>
+                        <button
+                          onClick={() => handleAddToLibrary('reading')}
+                          className="w-full px-4 py-3 text-left text-sm hover:bg-accent hover:text-accent-foreground transition-colors cursor-pointer"
+                        >
+                          <div className="flex items-center gap-2">
+                            <div className="w-3 h-3 rounded-full bg-primary"></div>
+                            Lendo
+                          </div>
+                        </button>
+                        <button
+                          onClick={() => handleAddToLibrary('read')}
+                          className="w-full px-4 py-3 text-left text-sm hover:bg-accent hover:text-accent-foreground transition-colors cursor-pointer"
+                        >
+                          <div className="flex items-center gap-2">
+                            <div className="w-3 h-3 rounded-full bg-emerald"></div>
+                            Já Li
+                          </div>
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                ) : currentStatus ? (
+                  <div className="relative w-full overflow-visible" data-dropdown="status">
+                    <Button 
+                      className={`w-full flex items-center justify-center gap-2 cursor-pointer text-white border-none hover:opacity-90 transition-opacity ${statusLabels[currentStatus].color}`}
+                      size="lg"
+                      onClick={() => setStatusDropdownOpen(!statusDropdownOpen)}
+                    >
+                      {statusLabels[currentStatus].label}
+                      <ChevronDown className={`h-4 w-4 transition-transform ${statusDropdownOpen ? 'rotate-180' : ''}`} />
+                    </Button>
+                    
+                    {statusDropdownOpen && (
+                      <div className="absolute left-0 top-full mt-1 w-full bg-popover border border-border rounded-md shadow-xl z-[9999] py-1">
+                        <button
+                          onClick={() => handleUpdateStatus('want-to-read')}
+                          className={`w-full px-4 py-3 text-left text-sm hover:bg-accent hover:text-accent-foreground transition-colors cursor-pointer ${currentStatus === 'want-to-read' ? 'bg-accent' : ''}`}
+                        >
+                          <div className="flex items-center gap-2">
+                            <div className="w-3 h-3 rounded-full bg-coral"></div>
+                            Quero Ler
+                          </div>
+                        </button>
+                        <button
+                          onClick={() => handleUpdateStatus('reading')}
+                          className={`w-full px-4 py-3 text-left text-sm hover:bg-accent hover:text-accent-foreground transition-colors cursor-pointer ${currentStatus === 'reading' ? 'bg-accent' : ''}`}
+                        >
+                          <div className="flex items-center gap-2">
+                            <div className="w-3 h-3 rounded-full bg-primary"></div>
+                            Lendo
+                          </div>
+                        </button>
+                        <button
+                          onClick={() => handleUpdateStatus('read')}
+                          className={`w-full px-4 py-3 text-left text-sm hover:bg-accent hover:text-accent-foreground transition-colors cursor-pointer ${currentStatus === 'read' ? 'bg-accent' : ''}`}
+                        >
+                          <div className="flex items-center gap-2">
+                            <div className="w-3 h-3 rounded-full bg-emerald"></div>
+                            Já Li
+                          </div>
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                ) : null}
+
+                {isAuthenticated && isInLibrary && (
+                  <Button 
+                    variant="outline" 
+                    className="w-full cursor-pointer" 
+                    onClick={() => setShowReviewForm(!showReviewForm)}
+                  >
+                    <Star className="h-4 w-4 mr-2" />
+                    Avaliar Livro
+                  </Button>
+                )}
+              </div>
+
+              {/* User Rating Form */}
+              {showReviewForm && (
+                <Card className="mt-4">
+                  <CardHeader>
+                    <CardTitle className="text-sm">Sua Avaliação</CardTitle>
+                  </CardHeader>
+                  <CardContent className="space-y-4">
+                    <div className="flex justify-center space-x-1">
+                      {renderStars(rating, true, setRating)}
+                    </div>
+                    <Textarea
+                      placeholder="Escreva sua resenha (opcional)..."
+                      value={review}
+                      onChange={(e) => setReview(e.target.value)}
+                      className="min-h-[100px]"
+                    />
+                    <div className="flex gap-2">
+                      <Button onClick={handleRating} size="sm" disabled={rating === 0}>
+                        Salvar
+                      </Button>
+                      <Button 
+                        variant="outline" 
+                        size="sm"
+                        onClick={() => {
+                          setShowReviewForm(false);
+                          setRating(0);
+                          setReview('');
+                        }}
+                      >
+                        Cancelar
+                      </Button>
+                    </div>
+                  </CardContent>
+                </Card>
+              )}
+            </CardContent>
+          </Card>
         </div>
-        {isAuthenticated && (
-          <div className="mt-8 flex flex-col sm:flex-row gap-3">
-            {userBook ? (
-              <>
-                <button
-                  onClick={() => handleUpdateStatus('reading')}
-                  className={`flex-grow font-semibold py-3 rounded-full transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2 ${userBook.status === 'reading' ? 'bg-primary text-white focus:ring-primary focus:ring-offset-cardLight dark:focus:ring-offset-cardDark' : 'bg-transparent text-primary border-2 border-primary hover:bg-primary hover:text-white focus:ring-primary focus:ring-offset-cardLight dark:focus:ring-offset-cardDark'}`}
-                >
-                  Marcar como Lendo
-                </button>
-                <button
-                  onClick={() => handleUpdateStatus('read')}
-                  className={`flex-grow font-semibold py-3 rounded-full transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2 ${userBook.status === 'read' ? 'bg-green-600 text-white focus:ring-green-600 focus:ring-offset-cardLight dark:focus:ring-offset-cardDark' : 'bg-transparent text-green-600 border-2 border-green-600 hover:bg-green-600 hover:text-white focus:ring-green-600 focus:ring-offset-cardLight dark:focus:ring-offset-cardDark'}`}
-                >
-                  Marcar como Lido
-                </button>
-                <button
-                  onClick={handleDeleteBook}
-                  className="flex-grow bg-transparent text-danger border-2 border-danger font-semibold py-3 rounded-full hover:bg-danger hover:text-white transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-danger focus:ring-offset-2 focus:ring-offset-cardLight dark:focus:ring-offset-cardDark"
-                >
-                  Remover
-                </button>
-              </>
-            ) : (
-              <button
-                onClick={() => handleAddBook(book)}
-                className="w-full sm:w-auto font-semibold py-2 px-6 rounded-full text-primary border-2 border-primary hover:bg-primary hover:text-white transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 focus:ring-offset-cardLight dark:focus:ring-offset-cardDark"
-              >
-                Adicionar à Biblioteca
-              </button>
+
+        {/* Book Details */}
+        <div className="lg:col-span-2 space-y-6">
+          {/* Title and Author */}
+          <div className="space-y-2">
+            <h1 className="text-3xl font-bold leading-tight">{book.title}</h1>
+            <p className="text-xl text-muted-foreground">por {authors}</p>
+            
+            {/* Rating */}
+            {book.averageRating && (
+              <div className="flex items-center gap-2">
+                <div className="flex">
+                  {renderStars(Math.round(book.averageRating))}
+                </div>
+                <span className="text-sm text-muted-foreground">
+                  {book.averageRating} ({book.ratingsCount || 0} avaliações)
+                </span>
+              </div>
+            )}
+
+            {/* User's rating if they have one */}
+            {((isUserBook && userBook?.userRating) || (libraryBook?.userRating)) && (
+              <div className="flex items-center gap-2 p-3 bg-muted rounded-lg">
+                <span className="text-sm font-medium">Sua avaliação:</span>
+                <div className="flex">
+                  {renderStars((isUserBook && userBook?.userRating) || libraryBook?.userRating || 0)}
+                </div>
+                <span className="text-sm">({(isUserBook && userBook?.userRating) || libraryBook?.userRating})</span>
+              </div>
             )}
           </div>
-        )}
+
+          {/* Book Info */}
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <BookOpen className="h-5 w-5" />
+                Informações do Livro
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                {book.publishedDate && (
+                  <div className="flex items-center gap-2">
+                    <Calendar className="h-4 w-4 text-muted-foreground" />
+                    <span className="text-sm">
+                      <span className="font-medium">Publicado:</span> {book.publishedDate}
+                    </span>
+                  </div>
+                )}
+                
+                {book.pageCount && (
+                  <div className="flex items-center gap-2">
+                    <BookOpen className="h-4 w-4 text-muted-foreground" />
+                    <span className="text-sm">
+                      <span className="font-medium">Páginas:</span> {book.pageCount}
+                    </span>
+                  </div>
+                )}
+                
+                {book.publisher && (
+                  <div className="flex items-center gap-2">
+                    <Building className="h-4 w-4 text-muted-foreground" />
+                    <span className="text-sm">
+                      <span className="font-medium">Editora:</span> {book.publisher}
+                    </span>
+                  </div>
+                )}
+                
+                {book.categories && book.categories.length > 0 && (
+                  <div className="sm:col-span-2">
+                    <div className="flex items-start gap-2">
+                      <Tag className="h-4 w-4 text-muted-foreground mt-0.5" />
+                      <div className="flex flex-wrap gap-2">
+                        <span className="text-sm font-medium">Categorias:</span>
+                        {book.categories.map((category, index) => (
+                          <Badge key={index} variant="secondary" className="text-xs">
+                            {category}
+                          </Badge>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                )}
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* Description */}
+          {book.description && (
+            <Card>
+              <CardHeader>
+                <CardTitle>Sinopse</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <p className="text-sm leading-relaxed whitespace-pre-line">
+                  {book.description}
+                </p>
+              </CardContent>
+            </Card>
+          )}
+
+          {/* User's Review */}
+          {((isUserBook && userBook?.userReview) || (libraryBook?.userReview)) && (
+            <Card>
+              <CardHeader>
+                <CardTitle>Sua Resenha</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <p className="text-sm leading-relaxed">{(isUserBook && userBook?.userReview) || libraryBook?.userReview}</p>
+              </CardContent>
+            </Card>
+          )}
+
+          {/* User Reviews */}
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <User className="h-5 w-5" />
+                Avaliações dos Usuários
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-6">
+              {mockReviews.map((review) => (
+                <div key={review.id} className="space-y-2">
+                  <div className="flex items-start gap-3">
+                    <ImageWithFallback
+                      src={review.avatar}
+                      alt={review.user}
+                      className="h-10 w-10 rounded-full"
+                    />
+                    <div className="flex-1 space-y-2">
+                      <div className="flex items-center gap-2">
+                        <span className="font-medium text-sm">{review.user}</span>
+                        <div className="flex">
+                          {renderStars(review.rating)}
+                        </div>
+                        <span className="text-xs text-muted-foreground">
+                          {new Date(review.date).toLocaleDateString('pt-BR')}
+                        </span>
+                      </div>
+                      <p className="text-sm leading-relaxed">{review.review}</p>
+                    </div>
+                  </div>
+                  {review.id !== mockReviews[mockReviews.length - 1].id && (
+                    <Separator className="mt-4" />
+                  )}
+                </div>
+              ))}
+            </CardContent>
+          </Card>
+        </div>
       </div>
     </div>
-  )
+  );
 }
-
-export default BookDetailsPage

@@ -1,92 +1,175 @@
-import { useContext, useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
-import { AuthContext } from '../context/AuthContext'
-import { ThemeContext } from '../context/ThemeContext'
+import { useState, useEffect } from 'react';
+import { Search, Library, User, Moon, Sun, Settings, LogOut, ChevronDown } from 'lucide-react';
+import { Button } from './ui/button';
+import { useTheme } from '../contexts/ThemeContext';
+import { useUser } from '../contexts/UserContext';
+import logoImage from 'figma:asset/d124eb701a8f0c95d0d6be54c8f7d740cb619702.png';
 
-function Header() {
-  const { isAuthenticated, logout } = useContext(AuthContext)
-  const { theme, toggleTheme } = useContext(ThemeContext)
-  const [isMenuOpen, setIsMenuOpen] = useState(false)
-  const navigate = useNavigate()
+export function Header({ currentPage, onNavigate, onLogin }) {
+  const { theme, toggleTheme } = useTheme();
+  const { user, isAuthenticated, logout } = useUser();
+  const [userDropdownOpen, setUserDropdownOpen] = useState(false);
+
+  // Close dropdown when clicking outside
+  useEffect(() => {
+    function handleClickOutside(event) {
+      const target = event.target;
+      if (!target.closest('[data-dropdown="user"]')) {
+        setUserDropdownOpen(false);
+      }
+    }
+
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+    };
+  }, []);
 
   const handleLogout = () => {
-    logout()
-    setIsMenuOpen(false)
-    navigate('/')
-  }
-
-  const renderAuthSection = () => {
-    if (isAuthenticated) {
-      return (
-        <div className="relative">
-          <button
-            onClick={() => setIsMenuOpen(!isMenuOpen)}
-            className="flex items-center gap-2 p-2 rounded-full transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-primary hover:bg-cardLight hover:dark:bg-cardDark"
-          >
-            {/* Placeholder para Avatar */}
-            <div className="w-8 h-8 bg-primary rounded-full flex items-center justify-center text-sm font-bold text-white">
-              {/* Você pode colocar as iniciais do usuário aqui */}U
-            </div>
-            <span className="text-sm font-semibold text-textLight dark:text-textDark">
-              Meu Perfil
-            </span>
-          </button>
-          {isMenuOpen && (
-            <div className="absolute right-0 mt-2 w-48 bg-cardLight dark:bg-cardDark rounded-md shadow-lg py-1 z-50">
-              <Link
-                to="/my-library"
-                onClick={() => setIsMenuOpen(false)}
-                className="block px-4 py-2 text-sm text-textLight dark:text-textDark hover:bg-gray-200 dark:hover:bg-gray-700"
-              >
-                Minha Biblioteca
-              </Link>
-              <button
-                onClick={handleLogout}
-                className="w-full text-left block px-4 py-2 text-sm text-red-500 hover:bg-gray-200 dark:hover:bg-gray-700"
-              >
-                Sair
-              </button>
-            </div>
-          )}
-        </div>
-      )
-    } else {
-      return (
-        <Link
-          to="/auth"
-          className="bg-primary text-white font-semibold py-2 px-4 rounded-md hover:bg-primaryHover transition-colors duration-200"
-        >
-          Entrar
-        </Link>
-      )
-    }
-  }
+    logout();
+    setUserDropdownOpen(false);
+    onNavigate('search');
+  };
 
   return (
-    <header className="bg-cardLight dark:bg-cardDark shadow-sm sticky top-0 z-50">
-      <div className="container mx-auto px-4 py-4 flex justify-between items-center">
+    <header className="h-16 border-b border-border bg-card/95 backdrop-blur supports-[backdrop-filter]:bg-card/95 shadow-sm">
+      <div className="container mx-auto px-4 h-full flex items-center justify-between">
         {/* Logo */}
-        <Link
-          to="/"
-          className="text-2xl font-bold text-textLight dark:text-textDark tracking-tight"
-        >
-          MyLibrary
-        </Link>
+        <div className="flex items-center space-x-3">
+          <div className="relative">
+            <img 
+              src={logoImage} 
+              alt="BibliotecaApp Logo" 
+              className="w-10 h-10 object-contain"
+            />
+          </div>
+          <div>
+            <h1 className="text-xl font-bold text-foreground tracking-tight">BibliotecaApp</h1>
+            <div className="text-xs text-muted-foreground -mt-1">Sua biblioteca digital</div>
+          </div>
+        </div>
 
-        <div className="flex items-center gap-4">
-          {/* Botão de alternar tema */}
-          <button
-            onClick={toggleTheme}
-            className="text-textLight dark:text-textDark p-2 rounded-full transition-colors duration-200 hover:bg-gray-200 dark:hover:bg-gray-700"
+        {/* Navigation */}
+        <nav className="hidden md:flex items-center space-x-1">
+          <Button
+            variant={currentPage === 'search' ? 'default' : 'ghost'}
+            onClick={() => onNavigate('search')}
+            className="flex items-center space-x-2 cursor-pointer"
           >
-            {theme === 'dark' ? '☀️' : '🌙'}
-          </button>
+            <Search className="h-4 w-4" />
+            <span>Buscar</span>
+          </Button>
+          
+          {isAuthenticated && (
+            <Button
+              variant={currentPage === 'library' ? 'default' : 'ghost'}
+              onClick={() => onNavigate('library')}
+              className="flex items-center space-x-2 cursor-pointer"
+            >
+              <Library className="h-4 w-4" />
+              <span>Minha Biblioteca</span>
+            </Button>
+          )}
+        </nav>
 
-          {renderAuthSection()}
+        {/* Right side actions */}
+        <div className="flex items-center space-x-2">
+          {/* Theme toggle */}
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={toggleTheme}
+            className="cursor-pointer hover:bg-accent transition-colors"
+            aria-label="Alternar tema"
+          >
+            {theme === 'light' ? (
+              <Moon className="h-4 w-4 text-muted-foreground hover:text-foreground transition-colors" />
+            ) : (
+              <Sun className="h-4 w-4 text-muted-foreground hover:text-foreground transition-colors" />
+            )}
+          </Button>
+
+          {/* User section */}
+          {isAuthenticated ? (
+            <div className="relative" data-dropdown="user">
+              <Button
+                variant="ghost"
+                onClick={() => setUserDropdownOpen(!userDropdownOpen)}
+                className="flex items-center space-x-2 cursor-pointer"
+              >
+                <div className="h-8 w-8 rounded-full bg-primary/10 flex items-center justify-center">
+                  <User className="h-4 w-4 text-primary" />
+                </div>
+                <span className="hidden sm:inline text-sm max-w-24 truncate">
+                  {user?.name}
+                </span>
+                <ChevronDown className={`h-4 w-4 transition-transform ${userDropdownOpen ? 'rotate-180' : ''}`} />
+              </Button>
+
+              {userDropdownOpen && (
+                <div className="absolute right-0 top-full mt-1 w-48 bg-popover border border-border rounded-md shadow-xl z-50 py-1">
+                  <div className="px-4 py-2 border-b border-border">
+                    <p className="text-sm font-medium truncate">{user?.name}</p>
+                    <p className="text-xs text-muted-foreground truncate">{user?.email}</p>
+                  </div>
+                  
+                  <button
+                    onClick={() => {
+                      setUserDropdownOpen(false);
+                      // Navigate to settings if implemented
+                    }}
+                    className="w-full px-4 py-2 text-left text-sm hover:bg-accent transition-colors cursor-pointer flex items-center space-x-2"
+                  >
+                    <Settings className="h-4 w-4" />
+                    <span>Configurações</span>
+                  </button>
+                  
+                  <button
+                    onClick={handleLogout}
+                    className="w-full px-4 py-2 text-left text-sm hover:bg-accent transition-colors cursor-pointer flex items-center space-x-2 text-destructive"
+                  >
+                    <LogOut className="h-4 w-4" />
+                    <span>Sair</span>
+                  </button>
+                </div>
+              )}
+            </div>
+          ) : (
+            <Button
+              onClick={onLogin}
+              className="flex items-center space-x-2 cursor-pointer"
+            >
+              <User className="h-4 w-4" />
+              <span className="hidden sm:inline">Entrar</span>
+            </Button>
+          )}
+        </div>
+
+        {/* Mobile Navigation */}
+        <div className="md:hidden fixed bottom-0 left-0 right-0 bg-card border-t border-border p-2 z-40">
+          <div className="flex justify-around">
+            <Button
+              variant={currentPage === 'search' ? 'default' : 'ghost'}
+              onClick={() => onNavigate('search')}
+              className="flex flex-col items-center space-y-1 cursor-pointer h-auto py-2"
+            >
+              <Search className="h-4 w-4" />
+              <span className="text-xs">Buscar</span>
+            </Button>
+            
+            {isAuthenticated && (
+              <Button
+                variant={currentPage === 'library' ? 'default' : 'ghost'}
+                onClick={() => onNavigate('library')}
+                className="flex flex-col items-center space-y-1 cursor-pointer h-auto py-2"
+              >
+                <Library className="h-4 w-4" />
+                <span className="text-xs">Biblioteca</span>
+              </Button>
+            )}
+          </div>
         </div>
       </div>
     </header>
-  )
+  );
 }
-
-export default Header
