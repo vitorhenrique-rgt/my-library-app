@@ -2,136 +2,80 @@
 
 :root {
   --font-size: 16px;
-  /* Base backgrounds - warm neutral */
-  --background: #faf9f7;
-  --foreground: #333333;
+  --background: #ffffff;
+  --foreground: oklch(0.145 0 0);
   --card: #ffffff;
-  --card-foreground: #333333;
-  --popover: #ffffff;
-  --popover-foreground: #333333;
-  
-  /* Primary - Navy blue */
-  --primary: #2c3e50;
-  --primary-foreground: #ffffff;
-  
-  /* Secondary - Sage green */
-  --secondary: #2d5943;
-  --secondary-foreground: #ffffff;
-  
-  /* Accent - Warm golden beige (inspired by logo smartphone) */
-  --accent: #f5f1e8;
-  --accent-foreground: #333333;
-  
-  /* Muted tones */
-  --muted: #f4f0e8;
-  --muted-foreground: #6b6b6b;
-  
-  /* Coral/salmon for highlights */
-  --coral: #df8b76;
-  --coral-foreground: #ffffff;
-  
-  /* Emerald green from logo cursor */
-  --emerald: #10b981;
-  --emerald-foreground: #ffffff;
-  
-  /* Destructive states */
-  --destructive: #dc3545;
+  --card-foreground: oklch(0.145 0 0);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.145 0 0);
+  --primary: #030213;
+  --primary-foreground: oklch(1 0 0);
+  --secondary: oklch(0.95 0.0058 264.53);
+  --secondary-foreground: #030213;
+  --muted: #ececf0;
+  --muted-foreground: #717182;
+  --accent: #e9ebef;
+  --accent-foreground: #030213;
+  --destructive: #d4183d;
   --destructive-foreground: #ffffff;
-  
-  /* Borders and inputs */
-  --border: rgba(44, 62, 80, 0.15);
+  --border: rgba(0, 0, 0, 0.1);
   --input: transparent;
-  --input-background: #ffffff;
-  --switch-background: #e0ddd4;
-  
-  /* Typography weights */
+  --input-background: #f3f3f5;
+  --switch-background: #cbced4;
   --font-weight-medium: 500;
   --font-weight-normal: 400;
-  
-  /* Focus rings */
-  --ring: #2c3e50;
-  
-  /* Chart colors using the palette */
-  --chart-1: #2c3e50;
-  --chart-2: #df8b76;
-  --chart-3: #2d5943;
-  --chart-4: #f4f0e8;
-  --chart-5: #6b6b6b;
-  
+  --ring: oklch(0.708 0 0);
+  --chart-1: oklch(0.646 0.222 41.116);
+  --chart-2: oklch(0.6 0.118 184.704);
+  --chart-3: oklch(0.398 0.07 227.392);
+  --chart-4: oklch(0.828 0.189 84.429);
+  --chart-5: oklch(0.769 0.188 70.08);
   --radius: 0.625rem;
-  
-  /* Sidebar colors */
-  --sidebar: #faf9f7;
-  --sidebar-foreground: #333333;
-  --sidebar-primary: #2c3e50;
-  --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #f4f0e8;
-  --sidebar-accent-foreground: #333333;
-  --sidebar-border: rgba(44, 62, 80, 0.15);
-  --sidebar-ring: #2c3e50;
+  --sidebar: oklch(0.985 0 0);
+  --sidebar-foreground: oklch(0.145 0 0);
+  --sidebar-primary: #030213;
+  --sidebar-primary-foreground: oklch(0.985 0 0);
+  --sidebar-accent: oklch(0.97 0 0);
+  --sidebar-accent-foreground: oklch(0.205 0 0);
+  --sidebar-border: oklch(0.922 0 0);
+  --sidebar-ring: oklch(0.708 0 0);
 }
 
 .dark {
-  /* Dark theme with navy base */
-  --background: #1a2332;
-  --foreground: #f4f0e8;
-  --card: #233140;
-  --card-foreground: #f4f0e8;
-  --popover: #233140;
-  --popover-foreground: #f4f0e8;
-  
-  /* Primary stays navy but lighter in dark mode */
-  --primary: #4a6741;
-  --primary-foreground: #ffffff;
-  
-  /* Secondary - darker sage */
-  --secondary: #1e3d2a;
-  --secondary-foreground: #f4f0e8;
-  
-  /* Accent - darker warm tone */
-  --accent: #2d3848;
-  --accent-foreground: #f4f0e8;
-  
-  /* Muted tones for dark */
-  --muted: #2d3848;
-  --muted-foreground: #a8a8a8;
-  
-  /* Coral adjusted for dark mode */
-  --coral: #e19b88;
-  --coral-foreground: #1a2332;
-  
-  /* Emerald for dark mode */
-  --emerald: #34d399;
-  --emerald-foreground: #1a2332;
-  
-  /* Destructive for dark */
-  --destructive: #e74c3c;
-  --destructive-foreground: #ffffff;
-  
-  /* Borders and inputs for dark */
-  --border: rgba(244, 240, 232, 0.2);
-  --input: #2d3848;
-  --input-background: #2d3848;
-  --switch-background: #3d4d5e;
-  
-  --ring: #4a6741;
-  
-  /* Chart colors for dark theme */
-  --chart-1: #4a6741;
-  --chart-2: #e19b88;
-  --chart-3: #2d5943;
-  --chart-4: #f4f0e8;
-  --chart-5: #a8a8a8;
-  
-  /* Sidebar for dark */
-  --sidebar: #1a2332;
-  --sidebar-foreground: #f4f0e8;
-  --sidebar-primary: #4a6741;
-  --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #2d3848;
-  --sidebar-accent-foreground: #f4f0e8;
-  --sidebar-border: rgba(244, 240, 232, 0.2);
-  --sidebar-ring: #4a6741;
+  --background: oklch(0.145 0 0);
+  --foreground: oklch(0.985 0 0);
+  --card: oklch(0.145 0 0);
+  --card-foreground: oklch(0.985 0 0);
+  --popover: oklch(0.145 0 0);
+  --popover-foreground: oklch(0.985 0 0);
+  --primary: oklch(0.985 0 0);
+  --primary-foreground: oklch(0.205 0 0);
+  --secondary: oklch(0.269 0 0);
+  --secondary-foreground: oklch(0.985 0 0);
+  --muted: oklch(0.269 0 0);
+  --muted-foreground: oklch(0.708 0 0);
+  --accent: oklch(0.269 0 0);
+  --accent-foreground: oklch(0.985 0 0);
+  --destructive: oklch(0.396 0.141 25.723);
+  --destructive-foreground: oklch(0.637 0.237 25.331);
+  --border: oklch(0.269 0 0);
+  --input: oklch(0.269 0 0);
+  --ring: oklch(0.439 0 0);
+  --font-weight-medium: 500;
+  --font-weight-normal: 400;
+  --chart-1: oklch(0.488 0.243 264.376);
+  --chart-2: oklch(0.696 0.17 162.48);
+  --chart-3: oklch(0.769 0.188 70.08);
+  --chart-4: oklch(0.627 0.265 303.9);
+  --chart-5: oklch(0.645 0.246 16.439);
+  --sidebar: oklch(0.205 0 0);
+  --sidebar-foreground: oklch(0.985 0 0);
+  --sidebar-primary: oklch(0.488 0.243 264.376);
+  --sidebar-primary-foreground: oklch(0.985 0 0);
+  --sidebar-accent: oklch(0.269 0 0);
+  --sidebar-accent-foreground: oklch(0.985 0 0);
+  --sidebar-border: oklch(0.269 0 0);
+  --sidebar-ring: oklch(0.439 0 0);
 }
 
 @theme inline {
@@ -149,10 +93,6 @@
   --color-muted-foreground: var(--muted-foreground);
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
-  --color-coral: var(--coral);
-  --color-coral-foreground: var(--coral-foreground);
-  --color-emerald: var(--emerald);
-  --color-emerald-foreground: var(--emerald-foreground);
   --color-destructive: var(--destructive);
   --color-destructive-foreground: var(--destructive-foreground);
   --color-border: var(--border);
@@ -187,24 +127,22 @@
   body {
     @apply bg-background text-foreground;
   }
-  
+
   /* Add cursor pointer to interactive elements */
-  button:not(:disabled),
-  [role="button"]:not([aria-disabled="true"]),
-  a,
-  label[for],
-  input[type="checkbox"],
-  input[type="radio"],
-  select,
-  .cursor-pointer {
-    cursor: pointer;
+  button:not([disabled]) {
+    @apply cursor-pointer;
   }
   
-  button:disabled,
-  [role="button"][aria-disabled="true"] {
-    cursor: not-allowed;
+  [role="button"]:not([disabled]) {
+    @apply cursor-pointer;
+  }
+  
+  .clickable {
+    @apply cursor-pointer;
   }
 }
+
+
 
 /**
  * Base typography. This is not applied to elements which have an ancestor with a Tailwind text class.
@@ -263,4 +201,48 @@
 
 html {
   font-size: var(--font-size);
+}
+
+/* Custom vertical scrollbar for modal */
+.custom-scrollbar {
+  overflow-x: hidden;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(156, 163, 175, 0.5) transparent;
+}
+
+.custom-scrollbar::-webkit-scrollbar {
+  width: 8px;
+  height: 0px; /* Remove horizontal scrollbar */
+}
+
+.custom-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+  border-radius: 4px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb {
+  background: rgba(156, 163, 175, 0.5);
+  border-radius: 4px;
+  transition: background-color 0.2s ease;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: rgba(156, 163, 175, 0.8);
+}
+
+.custom-scrollbar::-webkit-scrollbar-horizontal {
+  height: 0px; /* Ensure no horizontal scrollbar */
+}
+
+.dark .custom-scrollbar {
+  scrollbar-color: rgba(107, 114, 128, 0.5) transparent;
+}
+
+.dark .custom-scrollbar::-webkit-scrollbar-thumb {
+  background: rgba(107, 114, 128, 0.5);
+}
+
+.dark .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: rgba(107, 114, 128, 0.8);
 }

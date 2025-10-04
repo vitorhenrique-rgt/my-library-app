@@ -1,115 +1,145 @@
-import { useState } from 'react';
-import { ThemeProvider } from './contexts/ThemeContext';
-import { UserProvider, useUser } from './contexts/UserContext';
-import { Header } from './components/Header';
-import { SearchPage } from './pages/SearchPage';
-import { LibraryPage } from './pages/LibraryPage';
-import { BookDetailsPage } from './pages/BookDetailsPage';
-import { LoginPage } from './pages/LoginPage';
+import React, { useState } from 'react';
 import { Toaster } from './components/ui/sonner';
-import { Book, UserBook } from './contexts/UserContext';
+import { Header } from './components/Header';
+import { BookSearch } from './components/BookSearch';
+import { BookResults } from './components/BookResults';
+import { MyLibrary } from './components/MyLibrary';
+import { BookDetails } from './components/BookDetails';
+import { LoginModal } from './components/LoginModal';
+import { UserProfile } from './components/UserProfile';
+// import { TestDropdown } from './components/TestDropdown';
+import { AuthProvider } from './contexts/AuthContext';
+import { ThemeProvider } from './contexts/ThemeContext';
+import { LibraryProvider } from './contexts/LibraryContext';
+import { Book } from './types/book';
 
-type Page = 'search' | 'library' | 'book-details' | 'login';
+type Page = 'home' | 'library' | 'profile';
 
-function AppContent() {
-  const { isAuthenticated } = useUser();
-  const [currentPage, setCurrentPage] = useState<Page>('search');
-  const [selectedBook, setSelectedBook] = useState<Book | UserBook | null>(null);
-  const [previousPage, setPreviousPage] = useState<Page>('search');
-  const [searchState, setSearchState] = useState({
-    query: '',
-    books: [] as Book[],
-    hasSearched: false,
-    loading: false
-  });
+export default function App() {
+  const [currentPage, setCurrentPage] = useState<Page>('home');
+  const [searchResults, setSearchResults] = useState<Book[]>([]);
+  const [selectedBook, setSelectedBook] = useState<Book | null>(null);
+  const [isBookDetailsOpen, setIsBookDetailsOpen] = useState(false);
+  const [isLoginModalOpen, setIsLoginModalOpen] = useState(false);
 
-  const handleNavigate = (page: string) => {
-    if (page === 'search' || page === 'library') {
-      setCurrentPage(page as Page);
-      setSelectedBook(null);
+  const handleNavigate = (page: Page) => {
+    setCurrentPage(page);
+    if (page === 'home') {
+      setSearchResults([]);
     }
   };
 
-  const handleLogin = () => {
-    setCurrentPage('login');
-  };
-
-  const handleBackFromLogin = () => {
-    setCurrentPage('search');
-  };
-
-  const handleViewDetails = (book: Book | UserBook) => {
-    setPreviousPage(currentPage);
+  const handleBookClick = (book: Book) => {
     setSelectedBook(book);
-    setCurrentPage('book-details');
+    setIsBookDetailsOpen(true);
   };
 
-  const handleBackFromDetails = () => {
-    setSelectedBook(null);
-    setCurrentPage(previousPage);
+  const handleSearchResults = (results: Book[]) => {
+    setSearchResults(results);
   };
 
-  const handleNavigateToLogin = () => {
-    setCurrentPage('login');
-  };
-
-  // Redirect to login if not authenticated and trying to access library (book-details is now public)
-  if (!isAuthenticated && currentPage === 'library') {
-    setCurrentPage('login');
-  }
-
-  // Show login page if not authenticated and on login page
-  if (!isAuthenticated && currentPage === 'login') {
-    return <LoginPage onBack={handleBackFromLogin} />;
-  }
-
-  // Redirect to search if authenticated and on login page
-  if (isAuthenticated && currentPage === 'login') {
-    setCurrentPage('search');
-  }
-
-  return (
-    <div className="min-h-screen bg-background">
-      <Header 
-        currentPage={currentPage} 
-        onNavigate={handleNavigate}
-        onLogin={handleLogin}
-      />
+  const renderCurrentPage = () => {
+    switch (currentPage) {
+      case 'home':
+        return (
+          <div className="space-y-8">
+            <BookSearch 
+              onResults={handleSearchResults}
+              hasResults={searchResults.length > 0}
+            />
+            
+            {searchResults.length > 0 && (
+              <div className="mt-8">
+                <BookResults 
+                  books={searchResults}
+                  onBookClick={handleBookClick}
+                />
+              </div>
+            )}
+          </div>
+        );
       
-      <main className="min-h-[calc(100vh-4rem)]">
-        {currentPage === 'search' && (
-          <SearchPage 
-            onViewDetails={handleViewDetails} 
-            searchState={searchState}
-            onSearchStateChange={setSearchState}
-            onNavigateToLogin={handleNavigateToLogin}
-          />
-        )}
-        
-        {currentPage === 'library' && (
-          <LibraryPage onViewDetails={handleViewDetails} />
-        )}
-        
-        {currentPage === 'book-details' && selectedBook && (
-          <BookDetailsPage 
-            book={selectedBook} 
-            onBack={handleBackFromDetails}
-            onNavigateToLogin={handleNavigateToLogin} 
-          />
-        )}
-      </main>
+      case 'library':
+        return (
+          <div className="space-y-6">
+            <div className="text-center space-y-2 mb-8">
+              <h1 className="text-3xl font-bold text-foreground">
+                Minha Biblioteca
+              </h1>
+              <p className="text-lg text-muted-foreground">
+                Gerencie seus livros e acompanhe seu progresso de leitura
+              </p>
+            </div>
+            
+            <MyLibrary onBookClick={handleBookClick} />
+          </div>
+        );
       
-      <Toaster />
-    </div>
-  );
-}
+      case 'profile':
+        return (
+          <div className="space-y-6">
+            <div className="text-center space-y-2 mb-8">
+              <h1 className="text-3xl font-bold text-foreground">
+                Meu Perfil
+              </h1>
+              <p className="text-lg text-muted-foreground">
+                Suas informações e estatísticas de leitura
+              </p>
+            </div>
+            
+            <UserProfile />
+          </div>
+        );
+      
+      default:
+        return null;
+    }
+  };
 
-export default function App() {
   return (
     <ThemeProvider>
-      <UserProvider>
-        <AppContent />
-      </UserProvider>
+      <AuthProvider>
+        <LibraryProvider>
+          <div className="min-h-screen bg-background">
+            <Header 
+              currentPage={currentPage}
+              onNavigate={handleNavigate}
+              onOpenLogin={() => setIsLoginModalOpen(true)}
+            />
+            
+            <main className="pt-20 pb-8">
+              <div className="container mx-auto px-4">
+                {renderCurrentPage()}
+              </div>
+            </main>
+
+            {/* Modals */}
+            <LoginModal 
+              isOpen={isLoginModalOpen}
+              onClose={() => setIsLoginModalOpen(false)}
+            />
+
+            {selectedBook && (
+              <BookDetails
+                book={selectedBook}
+                isOpen={isBookDetailsOpen}
+                onClose={() => {
+                  setIsBookDetailsOpen(false);
+                  setSelectedBook(null);
+                }}
+              />
+            )}
+
+            {/* Toast notifications */}
+            <Toaster 
+              position="top-right"
+              toastOptions={{
+                className: 'bg-background border-border text-foreground',
+              }}
+            />
+          </div>
+        </LibraryProvider>
+      </AuthProvider>
     </ThemeProvider>
   );
 }

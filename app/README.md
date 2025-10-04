@@ -1,7 +1,7 @@
 
-  # Library Management App
+  # Book Library Management App
 
-  This is a code bundle for Library Management App. The original project is available at https://www.figma.com/design/z8QXdIpQ7SsQyOxvMtFfQQ/Library-Management-App.
+  This is a code bundle for Book Library Management App. The original project is available at https://www.figma.com/design/uru02EYoMl5OmsBqsULDlE/Book-Library-Management-App.
 
   ## Running the code
 
