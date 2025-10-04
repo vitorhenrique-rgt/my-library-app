@@ -27,13 +27,13 @@ const statusColors = {
   read: 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300'
 };
 
-export function BookCard({ 
-  book, 
-  onClick, 
-  onAddToLibrary, 
+export function BookCard({
+  book,
+  onClick,
+  onAddToLibrary,
   showAddButton = false,
   isInLibrary = false,
-  showStatus = false 
+  showStatus = false
 }: BookCardProps) {
   const userBook = book as UserBook;
   const hasStatus = 'status' in book;
@@ -57,7 +57,7 @@ export function BookCard({
   };
 
   return (
-    <Card 
+    <Card
       className="group cursor-pointer hover:shadow-lg transition-all duration-300 hover:-translate-y-1 bg-card border-border"
       onClick={onClick}
     >
@@ -90,14 +90,17 @@ export function BookCard({
                     {book.title}
                   </h3>
                   <p className="text-sm text-muted-foreground mt-1">
-                    {book.authors.join(', ')}
+                    {/* Verifica se authors existe, é um array e não é nulo antes de usar join */}
+                    {book.authors && Array.isArray(book.authors) && book.authors.length > 0
+                      ? book.authors.join(', ')
+                      : 'Autor Desconhecido'}
                   </p>
                 </div>
-                
+
                 {/* Status Badge */}
                 {showStatus && hasStatus && (
-                  <Badge 
-                    variant="outline" 
+                  <Badge
+                    variant="outline"
                     className={statusColors[userBook.status]}
                   >
                     {statusLabels[userBook.status]}

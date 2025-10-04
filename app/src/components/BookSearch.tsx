@@ -9,6 +9,19 @@ interface BookSearchProps {
   hasResults?: boolean
 }
 
+// Define a estrutura de dados esperada da API do Google Books
+interface GoogleBook {
+  id: string
+  volumeInfo: {
+    title: string
+    authors?: string[]
+    description?: string
+    imageLinks?: {
+      thumbnail: string
+    }
+  }
+}
+
 export function BookSearch({ onResults, hasResults = false }: BookSearchProps) {
   const [query, setQuery] = useState('')
   const { searchBooks, loading } = useBooks()
@@ -18,6 +31,7 @@ export function BookSearch({ onResults, hasResults = false }: BookSearchProps) {
     if (query.trim()) {
       const results = await searchBooks(query)
       onResults(results)
+      console.log(results)
     }
   }
 
